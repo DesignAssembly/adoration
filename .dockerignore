@@ -1,0 +1,24 @@
+# Don’t send local junk into the Docker build context
+node_modules
+dist
+.tmp
+temp
+coverage
+.npm
+.npmrc
+.yarn
+.pnpm-store
+*.log
+.DS_Store
+
+# Git & editor stuff
+.git
+.gitignore
+.github/        # (workflows aren’t needed inside the image)
+.vscode
+.idea
+
+# Env & OS files
+.env
+.env.*
+Thumbs.db

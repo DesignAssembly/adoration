@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: adoration-web
+  labels:
+    app: adoration-web
+spec:
+  replicas: 2                       # run 2 pods for resilience
+  selector:
+    matchLabels:
+      app: adoration-web
+  template:
+    metadata:
+      labels:
+        app: adoration-web
+    spec:
+      containers:
+        - name: web
+          # Use your GHCR image (lowercase owner/repo). Start with :latest for dev.
+          image: ghcr.io/designassembly/adoration:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80     # NGINX in the container listens on 80
+          readinessProbe:           # K8s only sends traffic when "ready"
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:            # restarts pod if it becomes unresponsive
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 20
+      # If your GHCR package is private, you'll need this secret (see notes below)
+      imagePullSecrets:
+        - name: ghcr-pull
