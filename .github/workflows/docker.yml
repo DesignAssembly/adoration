@@ -17,7 +17,8 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set image name (ghcr)
-        run: echo "IMAGE=ghcr.io/${{ github.repository }}" >> $GITHUB_ENV
+        run: echo "IMAGE=ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
+
         # becomes ghcr.io/<owner>/<repo>
 
       - name: Set tags
