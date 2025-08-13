@@ -1,0 +1,54 @@
+name: Build & Push Docker Image
+
+on:
+  push:
+    branches: [ main, develop ]   # run when you push to main or develop
+
+permissions:
+  contents: read
+  packages: write                 # allow pushing images to GHCR
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set image name (ghcr)
+        run: echo "IMAGE=ghcr.io/${{ github.repository }}" >> $GITHUB_ENV
+        # becomes ghcr.io/<owner>/<repo>
+
+      - name: Set tags
+        run: |
+          echo "TAG_SHA=${{ github.sha }}" >> $GITHUB_ENV
+          # also push :latest only when pushing to main
+          if [ "${{ github.ref_name }}" = "main" ]; then
+            echo "TAG_LATEST=latest" >> $GITHUB_ENV
+          fi
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build & Push (commit SHA tag)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ env.IMAGE }}:${{ env.TAG_SHA }}
+
+      - name: Build & Push (latest tag on main)
+        if: env.TAG_LATEST == 'latest'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ env.IMAGE }}:latest
